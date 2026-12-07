@@ -20,7 +20,6 @@
   },
   "devDependencies": {
     "install": "^0.13.0",
-    "npm": "^11.3.0",
     "typescript": "^5.8.3",
     "webpack": "^5.99.7",
     "webpack-cli": "^6.0.1"
