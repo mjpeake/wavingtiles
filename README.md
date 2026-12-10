@@ -9,7 +9,7 @@ npm i @mjpeake/wavingtiles
 
 Alternatively, you can also use the following script tag reference:
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@mjpeake/wavingtiles@1.0.0/dist/wavingtiles.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mjpeake/wavingtiles@1.0.1/dist/wavingtiles.js"></script>
 ```
 
 ## Usage
@@ -24,7 +24,7 @@ To use WavingTiles in your project, include the library in your HTML file and in
   <title>Waving Tiles</title>
   <link rel="stylesheet" href="./assets/style.css">
   <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mjpeake/wavingtiles@1.0.0/dist/wavingtiles.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mjpeake/wavingtiles@1.0.1/dist/wavingtiles.js"></script>
 </head>
 
 <body>

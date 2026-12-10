@@ -1,6 +1,6 @@
 {
   "name": "@mjpeake/wavingtiles",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Waving tiles animated using perlin noise",
   "homepage": "https://github.com/mjpeake/wavingtiles#readme",
   "bugs": {
@@ -13,7 +13,7 @@
   "license": "ISC",
   "author": "mjpeake",
   "type": "commonjs",
-  "main": "/dist/wavingtiles.js",
+  "main": "./dist/wavingtiles.js",
   "scripts": {
     "build": "webpack --config webpack.config.js",
     "test": "echo \"Error: no test specified\" && exit 1"
