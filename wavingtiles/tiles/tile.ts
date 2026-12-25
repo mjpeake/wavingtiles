@@ -1,19 +1,18 @@
 import { noise } from '@chriscourses/perlin-noise';
 
-function DrawTile(canvas: HTMLCanvasElement, x: number, y: number, size: number, colors : string[], step: number) {
+function DrawTile(canvas: HTMLCanvasElement, x: number, y: number, size: number, colors : string[], step: number, colour?: (noise: number) => string, tileNoise = getNoise(x, y, step)) {
     const ctx = canvas.getContext("2d");
     if (!ctx) {
         console.error(`element with id "${canvas.id}" does not contain canvas.`);
         return
     }
 
-    const tileNoise = getNoise(x, y, step);
     const tileSize = size * getScale(tileNoise, colors.length);
     const sizeDelta = size - tileSize;
 
     ctx.beginPath();
     ctx.rect(x + (size - tileSize) / 2, y + (size - tileSize) / 2, size - sizeDelta, size - sizeDelta);
-    ctx.fillStyle = getColour(tileNoise, colors);
+    ctx.fillStyle = colour ? colour(tileNoise) : getColour(tileNoise, colors);
     ctx.fill();
     ctx.closePath();
 }
@@ -40,4 +39,5 @@ function getScale(noise: number, colorCount: number, minScale: number = 0.1, max
     return scale;
 }
 
+export { getNoise };
 export default DrawTile;

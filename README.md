@@ -53,6 +53,13 @@ The Waving Tiles library allows you to customize the appearance and behavior of 
 - **`backgroundColor`** (string):  
   The background color of the canvas.
 
+- **`colorMode`** (`"discrete" | "gradient"`, optional fifth argument):
+  The default `"discrete"` preserves the existing palette bands. Choose `"gradient"` to interpolate between ordered `#RRGGBB` colour stops across the visible noise field. The range follows the wave continuously and keeps a minimum span for nearly uniform frames; the tile sizing and animation speed stay unchanged.
+
+```js
+WavingTiles.WavingTiles("wavingtiles", ["#181612", "#A0491B", "#E19528", "#FECB4E", "#FDD448"], "#181612", 50, "gradient");
+```
+
 ### **Tile Characteristics**
 - **`density`** (number):  
   Controls the number of tiles per row and column. Higher values result in smaller tiles and a denser grid.
