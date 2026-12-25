@@ -1,6 +1,6 @@
 import Draw from "./tiles/draw";
 
-function WavingTiles(id: string = "wavingtiles", colors: string[], backgroundColor: string, density: number = 50, colorMode: "discrete" | "gradient" = "discrete"): void {
+function WavingTiles(id: string = "wavingtiles", colors: string[], backgroundColor: string, density: number = 50): void {
     let container = <HTMLCanvasElement>document.getElementById(id);
     if (!container) {
         console.error(`element with id "${id}" not found.`);
@@ -12,7 +12,7 @@ function WavingTiles(id: string = "wavingtiles", colors: string[], backgroundCol
     } else {
         canvas = loadCanvas(container);
     }
-    Draw(canvas, colors, backgroundColor, density, colorMode);
+    Draw(canvas, colors, backgroundColor, density);
 }
 
 function loadCanvas(div: HTMLElement): HTMLCanvasElement {
