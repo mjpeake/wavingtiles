@@ -16,7 +16,7 @@
   "main": "./dist/wavingtiles.js",
   "scripts": {
     "build": "webpack --config webpack.config.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node test/gradient.cjs"
   },
   "devDependencies": {
     "install": "^0.13.0",
