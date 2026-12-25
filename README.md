@@ -48,17 +48,10 @@ The Waving Tiles library allows you to customize the appearance and behavior of 
 
 ### **Color Options**
 - **`colors`** (string[]):  
-  An array of colors used for the tiles. Each tile is assigned a color from this array.
+  An ordered, non-empty array of CSS color stops. Tiles interpolate across the full visible noise field; a one-color array gives solid-colored tiles. The palette uses browser-resolved sRGB colors (including alpha), with context-dependent colors resolved in a new canvas. Invalid stops are rejected. This changes the previous banded appearance while retaining tile sizing, animation speed and the four-argument API.
 
 - **`backgroundColor`** (string):  
   The background color of the canvas.
-
-- **`colorMode`** (`"discrete" | "gradient"`, optional fifth argument):
-  The default `"discrete"` preserves the existing palette bands. Choose `"gradient"` to interpolate between ordered `#RRGGBB` colour stops across the visible noise field. The range follows the wave continuously and keeps a minimum span for nearly uniform frames; the tile sizing and animation speed stay unchanged.
-
-```js
-WavingTiles.WavingTiles("wavingtiles", ["#181612", "#A0491B", "#E19528", "#FECB4E", "#FDD448"], "#181612", 50, "gradient");
-```
 
 ### **Tile Characteristics**
 - **`density`** (number):  

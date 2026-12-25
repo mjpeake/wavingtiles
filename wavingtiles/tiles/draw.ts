@@ -1,8 +1,8 @@
 import DrawTile, { getNoise } from './tile';
 import { createGradient, fitGradient } from './gradient';
 
-function Draw(canvas: HTMLCanvasElement, colors: string[], backgroundColor: string, density: number, colorMode: "discrete" | "gradient" = "discrete"): void {
-    const gradient = colorMode === "gradient" ? createGradient(colors) : undefined;
+function Draw(canvas: HTMLCanvasElement, colors: string[], backgroundColor: string, density: number): void {
+    const gradient = createGradient(colors);
     let samples = new Float64Array(0);
     (async () => {
         const ctx = canvas.getContext("2d");
@@ -24,7 +24,7 @@ function Draw(canvas: HTMLCanvasElement, colors: string[], backgroundColor: stri
     })();
 }
 
-function drawTiles(canvas: HTMLCanvasElement, density: number, colors: string[], backgroundColor: string, step: number, gradient: ((position: number) => string) | undefined, samples: Float64Array) {
+function drawTiles(canvas: HTMLCanvasElement, density: number, colors: string[], backgroundColor: string, step: number, gradient: (position: number) => string, samples: Float64Array) {
     drawBackground(canvas, backgroundColor);
 
     const tileSize = Math.floor(canvas.height / density);
@@ -33,26 +33,25 @@ function drawTiles(canvas: HTMLCanvasElement, density: number, colors: string[],
     const offsetY = Math.floor((canvas.height - (Math.floor(canvas.height / tileSize) * tileSize)) / 2);
     const columns = Math.floor(canvas.width / tileSize);
     const rows = Math.floor(canvas.height / tileSize);
-    let colour: ((noise: number) => string) | undefined;
-    if (gradient) {
-        if (samples.length !== columns * rows) samples = new Float64Array(columns * rows);
-        let min = Infinity;
-        let max = -Infinity;
-        for (let i = 0; i < columns; i++) {
-            for (let j = 0; j < rows; j++) {
-                const value = getNoise(i * tileSize + offsetX, j * tileSize + offsetY, step);
-                samples[i * rows + j] = value;
-                min = Math.min(min, value);
-                max = Math.max(max, value);
-            }
+    if (!columns || !rows) return samples;
+    if (samples.length !== columns * rows) samples = new Float64Array(columns * rows);
+    let min = Infinity;
+    let max = -Infinity;
+    for (let i = 0; i < columns; i++) {
+        for (let j = 0; j < rows; j++) {
+            const value = getNoise(i * tileSize + offsetX, j * tileSize + offsetY, step);
+            samples[i * rows + j] = value;
+            min = Math.min(min, value);
+            max = Math.max(max, value);
         }
-        colour = fitGradient(gradient, min, max);
     }
+    const colour = fitGradient(gradient, min, max);
     for (let i = 0; i < columns; i++) {
         for (let j = 0; j < rows; j++) {
             const x = (i * tileSize) + offsetX;
             const y = (j * tileSize) + offsetY;
-            DrawTile(canvas, x, y, tileSize, colors, step, colour, colour ? samples[i * rows + j] : undefined);
+            const value = samples[i * rows + j];
+            DrawTile(canvas, x, y, tileSize, colors.length, value, colour(value));
         }
     }
     return samples;
