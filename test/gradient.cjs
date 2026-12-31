@@ -46,7 +46,8 @@ for (const [width, height] of [[320, 240], [390, 292], [960, 540]]) {
     let previous;
     let peakDelta = 0;
     for (let i = 0; i < 12; i++) {
-        const full = gradient();
+        // At the quieter speed, 25 ms advances one original 60 Hz step.
+        const full = baseline ? gradient(i * 25) : gradient();
         if (baseline) {
             const original = baseline();
             assert.deepEqual(full.rects.map(rect => rect.map(value => Math.round(value * 1e9))),

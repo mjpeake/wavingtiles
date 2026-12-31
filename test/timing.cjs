@@ -77,16 +77,31 @@ console.log('Paused redraw, resize and drawing context reuse passed.');
 const gap = renderer(320, 240, palette), capped = renderer(320, 240, palette);
 gap.frame(0); capped.frame(0);
 assert.deepEqual(gap.frame(60000), capped.frame(100));
-const cacheNoise = require('../build/cache-noise');
-assert.throws(() => cacheNoise('unexpected upstream code'), /Unexpected perlin-noise interpolation/);
-const interpolation = 'const scaled_cosine = (i) => 0.5 * (1.0 - Math.cos(i * Math.PI))';
-const cacheContext = vm.createContext({ Math });
-vm.runInContext(cacheNoise(interpolation) + '\nthis.interpolation = scaled_cosine; this.cache = cosineCache;', cacheContext);
-for (let i = 0; i < 20000; i++) {
-    const position = i / 20000;
-    assert.equal(cacheContext.interpolation(position), 0.5 * (1.0 - Math.cos(position * Math.PI)));
-    assert(cacheContext.cache.size <= 8192);
+// Load the internal TypeScript sampler without changing the public UMD API.
+const ts = require('typescript');
+const sampler = ts.transpileModule(fs.readFileSync('wavingtiles/tiles/noise.ts', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2015 }
+}).outputText;
+let clears = 0;
+class BoundedMap extends Map {
+    set(key, value) {
+        assert.equal(value.cells.length, 4);
+        assert.equal(value.weights.length, 4);
+        for (let octave = 0; octave < 4; octave++) {
+            const position = key * 2 ** octave;
+            assert.equal(value.cells[octave], Math.floor(position));
+            assert.equal(value.weights[octave], (1 - Math.cos((position - Math.floor(position)) * Math.PI)) / 2);
+        }
+        super.set(key, value);
+        assert(this.size * 4 <= 8192);
+        return this;
+    }
+    clear() { clears++; super.clear(); }
 }
+const cacheContext = vm.createContext({ Math, Map: BoundedMap, exports: {} });
+vm.runInContext(sampler, cacheContext);
+for (let i = 0; i < 20000; i++) cacheContext.exports.noise(i / 20000, 0.2, 0.3);
+assert(clears > 0, 'Cache resets under sustained use');
 console.log('Bounded cosine cache preserves exact weights across cache resets.');
 
 // The real standalone bridge must exclude time spent paused or hidden.
@@ -127,13 +142,18 @@ console.log('Standalone pause, paused resize, resume and visibility timing passe
 
 if (process.env.BASELINE_BUNDLE) {
     const baseline = fs.readFileSync(process.env.BASELINE_BUNDLE, 'utf8');
+    // One real second now advances 40 original steps instead of 60.
+    const oldPace = renderer(320, 240, palette, baseline);
+    let oldPhase;
+    for (let i = 0; i <= 40; i++) oldPhase = oldPace.frame(i * 1000 / 60);
+    assert.deepEqual(sixty, oldPhase);
     for (const [w, h] of [[320,240], [960,540], [393,700], [1366,768]]) {
         const old = renderer(w, h, palette, baseline), current = renderer(w, h, palette);
         const frames = 30;
-        for (let i=0; i<frames; i++) assert.deepEqual(current.frame(i*1000/60), old.frame(i*1000/60));
+        for (let i=0; i<frames; i++) assert.deepEqual(current.frame(i*25), old.frame(i*1000/60));
         const original = old.stats(), optimized = current.stats();
         assert(optimized.cosines < original.cosines / 10);
         assert(optimized.styleWrites < original.styleWrites);
-        console.log(`${w}×${h} ${frames} exact seeded frames:`, { original, optimized });
+        console.log(`${w}×${h} ${frames} exact seeded frames at matched phases:`, { original, optimized });
     }
 }
