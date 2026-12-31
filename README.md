@@ -59,7 +59,7 @@ The Waving Tiles library allows you to customize the appearance and behavior of 
 
 ## Development
 
-Run `npm ci`, `npm run build` and `npm test`. The standalone animation advances at 0.10 noise units per active second for a calmer pace, one-third slower than the original 60 Hz animation. The standalone controls preserve the canvas state while paused or hidden, and repaint a paused scene on resize without advancing time.
+Run `npm ci`, `npm run build` and `npm test`. The standalone animation advances at 0.15 noise units per active second, matching its original 60 Hz motion regardless of display refresh rate. The standalone controls preserve the canvas state while paused or hidden, and repaint a paused scene on resize without advancing time.
 
 The small local noise sampler preserves the previous Perlin noise dependency’s four octaves, lattice and interpolation. It caches the four exact interpolation weights for each repeated axis coordinate without quantisation; there is no dependency-source rewriting. Palette interpolation and native tile geometry are unchanged; the renderer clears the canvas without resizing it unnecessarily, reuses the drawing context and uses direct rectangle fills. Set `BASELINE_BUNDLE` to the previous `dist/wavingtiles.js` when running tests to compare seeded frames and operation counts directly.
 

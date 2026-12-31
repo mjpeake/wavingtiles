@@ -10,8 +10,8 @@ function Draw(canvas: HTMLCanvasElement, colors: string[], backgroundColor: stri
 
     const gradient = createGradient(colors);
     let samples = new Float64Array(0);
-    // Keep the original initial phase, but use a calmer elapsed-time pace.
-    const speed = 0.1;
+    // Match the original 60 Hz pace, independent of refresh rate.
+    const speed = 0.15;
     let step = 0.0025;
     let lastTime: number | undefined;
     let initialized = false;

@@ -142,15 +142,15 @@ console.log('Standalone pause, paused resize, resume and visibility timing passe
 
 if (process.env.BASELINE_BUNDLE) {
     const baseline = fs.readFileSync(process.env.BASELINE_BUNDLE, 'utf8');
-    // One real second now advances 40 original steps instead of 60.
+    // One active second advances 60 original steps.
     const oldPace = renderer(320, 240, palette, baseline);
     let oldPhase;
-    for (let i = 0; i <= 40; i++) oldPhase = oldPace.frame(i * 1000 / 60);
+    for (let i = 0; i <= 60; i++) oldPhase = oldPace.frame(i * 1000 / 60);
     assert.deepEqual(sixty, oldPhase);
     for (const [w, h] of [[320,240], [960,540], [393,700], [1366,768]]) {
         const old = renderer(w, h, palette, baseline), current = renderer(w, h, palette);
         const frames = 30;
-        for (let i=0; i<frames; i++) assert.deepEqual(current.frame(i*25), old.frame(i*1000/60));
+        for (let i=0; i<frames; i++) assert.deepEqual(current.frame(i*1000/60), old.frame(i*1000/60));
         const original = old.stats(), optimized = current.stats();
         assert(optimized.cosines < original.cosines / 10);
         assert(optimized.styleWrites < original.styleWrites);
