@@ -1,4 +1,4 @@
-/* Display-only adapter. Imported artwork bundles remain unchanged. */
+/* Display-only adapter. The renderer receives active animation time. */
 (function () {
   const params = new URLSearchParams(location.hash.slice(1));
   const token = params.get('displayToken');
@@ -8,12 +8,17 @@
   // Paint an initial still even when playback starts paused.
   let initialFrames = 1;
   let paused = requestedPause || document.hidden;
+  let lastTime = null, activeTime = 0;
   function send(type) { parent.postMessage({ channel: 'project-display', token, type }, '*'); }
   function schedule(entry) {
+    if (entry.nativeId !== null) return;
     entry.nativeId = nativeRequest(time => {
       entry.nativeId = null;
       if (paused && !entry.firstFrame) return;
-      pending.delete(entry.id); entry.callback(time);
+      pending.delete(entry.id);
+      if (!paused && lastTime !== null) activeTime += Math.min(100, Math.max(0, time - lastTime));
+      lastTime = paused ? null : time;
+      entry.callback(activeTime);
     });
   }
   window.requestAnimationFrame = callback => {
@@ -26,7 +31,9 @@
     pending.delete(id);
   };
   function updatePause() {
-    paused = requestedPause || document.hidden;
+    const next = requestedPause || document.hidden;
+    if (paused !== next) lastTime = null;
+    paused = next;
     for (const entry of pending.values()) {
       if (paused && !entry.firstFrame && entry.nativeId !== null) { nativeCancel(entry.nativeId); entry.nativeId = null; }
       else if ((!paused || entry.firstFrame) && entry.nativeId === null) schedule(entry);
