@@ -1,9 +1,8 @@
-import { noise } from '@chriscourses/perlin-noise';
+import { noise } from './noise';
 
-function DrawTile(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, colorCount: number, tileNoise: number, colour?: string) {
+function DrawTile(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, colorCount: number, tileNoise: number) {
     const tileSize = size * getScale(tileNoise, colorCount);
     const sizeDelta = size - tileSize;
-    if (colour !== undefined) ctx.fillStyle = colour;
     ctx.fillRect(x + (size - tileSize) / 2, y + (size - tileSize) / 2, size - sizeDelta, size - sizeDelta);
 }
 

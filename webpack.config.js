@@ -13,11 +13,6 @@ module.exports = {
   module: {
     rules: [
       {
-        // Cache the exact interpolation used by the pinned noise dependency.
-        include: require.resolve('@chriscourses/perlin-noise'),
-        use: path.resolve(__dirname, 'build/cache-noise.js')
-      },
-      {
         test: /\.ts$/,
         exclude: /node_modules/,
         use: 'ts-loader'

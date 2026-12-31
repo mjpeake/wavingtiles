@@ -10,9 +10,9 @@ function Draw(canvas: HTMLCanvasElement, colors: string[], backgroundColor: stri
 
     const gradient = createGradient(colors);
     let samples = new Float64Array(0);
-    // Preserve the original 0.0025 step at 60 Hz, independent of refresh rate.
-    const speed = 0.15;
-    let step = speed / 60;
+    // Keep the original initial phase, but use a calmer elapsed-time pace.
+    const speed = 0.1;
+    let step = 0.0025;
     let lastTime: number | undefined;
     let initialized = false;
     const run = (time: number) => {
@@ -65,9 +65,11 @@ function drawTiles(ctx: CanvasRenderingContext2D, density: number, colors: strin
             const y = (j * tileSize) + offsetY;
             const value = samples[i * rows + j];
             const nextColour = colour(value);
-            DrawTile(ctx, x, y, tileSize, colors.length, value,
-                nextColour === lastColour ? undefined : nextColour);
-            lastColour = nextColour;
+            if (nextColour !== lastColour) {
+                ctx.fillStyle = nextColour;
+                lastColour = nextColour;
+            }
+            DrawTile(ctx, x, y, tileSize, colors.length, value);
         }
     }
     return samples;
