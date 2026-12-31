@@ -16,7 +16,7 @@
   "main": "./dist/wavingtiles.js",
   "scripts": {
     "build": "webpack --config webpack.config.js",
-    "test": "node test/gradient.cjs"
+    "test": "node test/gradient.cjs && node test/timing.cjs"
   },
   "devDependencies": {
     "install": "^0.13.0",
@@ -25,7 +25,7 @@
     "webpack-cli": "^6.0.1"
   },
   "dependencies": {
-    "@chriscourses/perlin-noise": "^1.0.6",
+    "@chriscourses/perlin-noise": "1.0.6",
     "ts-loader": "^9.5.2"
   }
 }

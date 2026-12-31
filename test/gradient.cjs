@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync(process.env.WAVINGTILES_BUNDLE || 'dist/wavingtiles.js', 'utf8');
 
 function renderer(width, height, palette, bundle = source) {
-    let next;
+    let next, frameIndex = 0;
     let seed = 12345678;
     const math = Object.create(Math);
     math.random = () => ((seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296);
@@ -16,7 +16,9 @@ function renderer(width, height, palette, bundle = source) {
             this.offsetHeight = height;
             this.context = { canvas: this, beginPath() {}, closePath() {},
                 rect(...rect) { frame.rects.push(rect); },
-                fill() { frame.colors.push(this.fillStyle); }
+                fill() { frame.colors.push(this.fillStyle); },
+                clearRect() {},
+                fillRect(...rect) { frame.rects.push(rect); frame.colors.push(this.fillStyle); }
             };
         }
         getContext() { return this.context; }
@@ -29,9 +31,9 @@ function renderer(width, height, palette, bundle = source) {
     vm.runInContext(bundle, context);
     const args = ['tiles', palette, '#111111', 50];
     context.WavingTiles.WavingTiles(...args);
-    return () => {
+    return (time = frameIndex++ * 1000 / 60) => {
         frame = { rects: [], colors: [] };
-        next();
+        next(time);
         return frame;
     };
 }
@@ -45,7 +47,12 @@ for (const [width, height] of [[320, 240], [390, 292], [960, 540]]) {
     let peakDelta = 0;
     for (let i = 0; i < 12; i++) {
         const full = gradient();
-        if (baseline) assert.deepEqual(full.rects, baseline().rects);
+        if (baseline) {
+            const original = baseline();
+            assert.deepEqual(full.rects.map(rect => rect.map(value => Math.round(value * 1e9))),
+                original.rects.map(rect => rect.map(value => Math.round(value * 1e9))));
+            assert.deepEqual(full.colors, original.colors);
+        }
         const distinct = new Set(full.colors.slice(1));
         assert(distinct.size > 50);
         assert(distinct.has('rgb(24,22,18)'));

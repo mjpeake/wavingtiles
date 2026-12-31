@@ -48,7 +48,7 @@ The Waving Tiles library allows you to customize the appearance and behavior of 
 
 ### **Color Options**
 - **`colors`** (string[]):  
-  An ordered, non-empty array of CSS color stops. Tiles interpolate across the full visible noise field; a one-color array gives solid-colored tiles. The palette uses browser-resolved sRGB colors (including alpha), with context-dependent colors resolved in a new canvas. Invalid stops are rejected. This changes the previous banded appearance while retaining tile sizing, animation speed and the four-argument API.
+  An ordered, non-empty array of CSS color stops. Tiles interpolate across the full visible noise field; a one-color array gives solid-colored tiles. The palette uses browser-resolved sRGB colors (including alpha), with context-dependent colors resolved in a new canvas. Invalid stops are rejected. Tile sizing and the four-argument API are unchanged.
 
 - **`backgroundColor`** (string):  
   The background color of the canvas.
@@ -56,6 +56,12 @@ The Waving Tiles library allows you to customize the appearance and behavior of 
 ### **Tile Characteristics**
 - **`density`** (number):  
   Controls the number of tiles per row and column. Higher values result in smaller tiles and a denser grid.
+
+## Development
+
+Run `npm ci`, `npm run build` and `npm test`. The animation advances at 0.15 noise units per active second, equivalent to the original 60 Hz animation speed. The standalone controls preserve the canvas state while paused or hidden, and repaint a paused scene on resize without advancing time.
+
+The build caches the exact cosine interpolation of the pinned Perlin noise dependency (no quantisation). The small loader fails explicitly if a dependency update changes that interpolation. Palette interpolation and native tile geometry are unchanged; the renderer clears the canvas without resizing it unnecessarily, reuses the drawing context and uses direct rectangle fills. Set `BASELINE_BUNDLE` to the previous `dist/wavingtiles.js` when running tests to compare seeded frames and operation counts directly.
 
 ## License
 

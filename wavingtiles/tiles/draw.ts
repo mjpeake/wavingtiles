@@ -2,30 +2,42 @@ import DrawTile, { getNoise } from './tile';
 import { createGradient, fitGradient } from './gradient';
 
 function Draw(canvas: HTMLCanvasElement, colors: string[], backgroundColor: string, density: number): void {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+        console.error(`element with id "${canvas.id}" does not contain canvas.`);
+        return;
+    }
+
     const gradient = createGradient(colors);
     let samples = new Float64Array(0);
-    (async () => {
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-            console.error(`element with id "${canvas.id}" does not contain canvas.`);
-            return
+    // Preserve the original 0.0025 step at 60 Hz, independent of refresh rate.
+    const speed = 0.15;
+    let step = speed / 60;
+    let lastTime: number | undefined;
+    let initialized = false;
+    const run = (time: number) => {
+        // The display bridge supplies active timestamps; limit large gaps for
+        // consumers that call the library directly after an interrupted frame.
+        const elapsed = lastTime === undefined ? 0 : Math.min(100, Math.max(0, time - lastTime));
+        lastTime = time;
+        step += elapsed * speed / 1000;
+        if (!initialized || canvas.width !== canvas.offsetWidth || canvas.height !== canvas.offsetHeight) {
+            initialized = true;
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
         }
-
-        let step = 0;
-        const speed = 0.0025;
-        let run = function() {
-            ctx.canvas.width = canvas.offsetWidth;
-            ctx.canvas.height = canvas.offsetHeight;
-            step += speed;
-            samples = drawTiles(canvas, density, colors, backgroundColor, step, gradient, samples);
-            requestAnimationFrame(run);
-        }
+        samples = drawTiles(ctx, density, colors, backgroundColor, step, gradient, samples);
         requestAnimationFrame(run);
-    })();
+    };
+    requestAnimationFrame(run);
 }
 
-function drawTiles(canvas: HTMLCanvasElement, density: number, colors: string[], backgroundColor: string, step: number, gradient: (position: number) => string, samples: Float64Array) {
-    drawBackground(canvas, backgroundColor);
+function drawTiles(ctx: CanvasRenderingContext2D, density: number, colors: string[], backgroundColor: string, step: number, gradient: (position: number) => string, samples: Float64Array) {
+    const canvas = ctx.canvas;
+    ctx.fillStyle = backgroundColor;
+    ctx.fillRect(0, 0, canvas.offsetWidth, canvas.offsetHeight);
 
     const tileSize = Math.floor(canvas.height / density);
     if (tileSize < 1) return samples;
@@ -46,27 +58,19 @@ function drawTiles(canvas: HTMLCanvasElement, density: number, colors: string[],
         }
     }
     const colour = fitGradient(gradient, min, max);
+    let lastColour: string | undefined;
     for (let i = 0; i < columns; i++) {
         for (let j = 0; j < rows; j++) {
             const x = (i * tileSize) + offsetX;
             const y = (j * tileSize) + offsetY;
             const value = samples[i * rows + j];
-            DrawTile(canvas, x, y, tileSize, colors.length, value, colour(value));
+            const nextColour = colour(value);
+            DrawTile(ctx, x, y, tileSize, colors.length, value,
+                nextColour === lastColour ? undefined : nextColour);
+            lastColour = nextColour;
         }
     }
     return samples;
-}
-
-function drawBackground(canvas: HTMLCanvasElement, color : string) {
-    const ctx = canvas.getContext("2d");
-    if (!ctx) {
-        console.error(`element with id "${canvas.id}" does not contain canvas.`);
-        return
-    }
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.rect(0, 0, canvas.offsetWidth, canvas.offsetHeight);
-    ctx.fill();
 }
 
 export default Draw;
